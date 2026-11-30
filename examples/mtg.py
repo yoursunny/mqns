@@ -59,6 +59,7 @@ class Args(Tap):
     M: tuple[int, int] = (50, 32)  # channel capacity
     mux: MuxSchemeLiteral = "B"  # multiplexing scheme
     rate: float = 1.0  # request arrival rate (req/s)
+    vis: str = ""  # save QNET Visualizer log
     csv: str = ""  # save results as CSV file
 
     @override
@@ -133,7 +134,8 @@ def run_simulation(seed: int, args: Args, tm: NetTrafficDef) -> Result:
     )
 
     s = Simulator(0, args.sim_duration, install_to=(log, net, mtg))
-    s.run()
+    with log.vis_to(args.vis, app="mtg.py", seed=seed, args=str(args), initial=(net,)):
+        s.run()
 
     return [(req, RequestCounters.of(net, req)) for req in net.requests]
 
